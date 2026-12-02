@@ -320,7 +320,7 @@ jobs:
       # Shared with build-image: uploads a SARIF report and fails on High/Critical only when security-fail-build is true.
       - name: Run SAST report
         if: inputs.sast
-        uses: genesislcap/appdev-workflows/build-image/upload-sast-report@develop
+        uses: genesislcap/appdev-workflows/build-image/upload-sast-report@DCD-5789-test
         with:
           working-directory: ${{ inputs.working-directory }}
           app-name: ${{ inputs.product_name }}
@@ -462,7 +462,7 @@ jobs:
       # Runs before the server package is uploaded, so a failing gate stops the upload and the downstream RPM build.
       - name: Trivy scan server distribution
         if: inputs.trivy-scan
-        uses: genesislcap/appdev-workflows/build-image/trivy-scanning@develop
+        uses: genesislcap/appdev-workflows/build-image/trivy-scanning@DCD-5789-test
         with:
           scan-type: rootfs
           scan-ref: ${{ inputs.working-directory }}/server/.genesis-home
