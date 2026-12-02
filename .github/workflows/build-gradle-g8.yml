@@ -105,6 +105,34 @@ on:
         required: false
         default: true
         type: boolean
+      trivy-scan:
+        description: >-
+          Run a Trivy scan of the installed server distribution (server/.genesis-home, the contents
+          of the genesis_<product>_package tarball that the RPM is built from). Uses trivy rootfs so JARs are scanned.
+        required: false
+        default: false
+        type: boolean
+      security-fail-build:
+        description: Fail the workflow when SAST, JFrog Xray or Trivy find High or Critical vulnerabilities
+        required: false
+        default: false
+        type: boolean
+      # Kept for parity with build-image. Prefer security-fail-build.
+      trivy-fail-build:
+        description: Fail the workflow for Trivy findings only
+        required: false
+        default: false
+        type: boolean
+      trivy-severity-threshold:
+        description: Comma-separated Trivy severities that should fail the workflow
+        required: false
+        default: "HIGH,CRITICAL"
+        type: string
+      trivy-license-full:
+        description: Enable full Trivy license scanning
+        required: false
+        default: false
+        type: boolean
 
     secrets:
       GRADLE_PROPERTIES:
@@ -282,36 +310,21 @@ jobs:
           server-path: "${{ inputs.working-directory }}/server"
           app-name: ${{ inputs.product_name }}
           enable-repo-cache: ${{ env.REPO_CACHE_SCOPE != '' }}
+          fail-build: ${{ inputs.security-fail-build }}
           build-server-arguments: >-
             ${{ env.CACHE_OPTS }}
             -PpushToCache=${{ env.GRADLE_GENESIS_PUSH_TO_CACHE }}
             -PdisableRemoteCache=${{ env.GRADLE_GENESIS_DISABLE_REMOTE_CACHE }}
             ${{ inputs.server-build-gradle-arguments }}
 
-      - name: Install Bearer CLI
+      # Shared with build-image: uploads a SARIF report and fails on High/Critical only when security-fail-build is true.
+      - name: Run SAST report
         if: inputs.sast
-        working-directory: "${{ inputs.working-directory }}"
-        run: |
-          curl -sfL https://raw.githubusercontent.com/Bearer/bearer/main/contrib/install.sh | sh
-          echo "PATH=$PWD/bin:$PATH" >> $GITHUB_ENV
-
-      - name: Run sast security scan (text report)
-        if: inputs.sast
-        working-directory: "${{ inputs.working-directory }}"
-        run: |
-          set +e
-          # --report=security is default, but added for clarity
-          # --exit-code 0 => never fail the job even if findings exist
-          bearer scan . --report=security --exit-code 0 | tee sast-report-${{ inputs.product_name }}-${{ github.run_number }}.sarif
-          set -e
-
-      # Upload the txt report as an artifact
-      - name: Upload sast Security Report
-        if: inputs.sast
-        uses: actions/upload-artifact@v4
+        uses: genesislcap/appdev-workflows/build-image/upload-sast-report@develop
         with:
-          name: sast-report-${{ inputs.product_name }}-${{ github.run_number }}
-          path: sast-report-${{ inputs.product_name }}-${{ github.run_number }}.sarif
+          working-directory: ${{ inputs.working-directory }}
+          app-name: ${{ inputs.product_name }}
+          fail-build: ${{ inputs.security-fail-build }}
 
       - name: Build
         uses: gradle/gradle-build-action@v2
@@ -439,12 +452,31 @@ jobs:
           build-root-directory: "${{ inputs.working-directory }}/"
           cache-disabled: true
 
+      - name: Install server distribution
+        if: inputs.upload || inputs.trivy-scan
+        shell: bash
+        working-directory: "${{ inputs.working-directory }}/server"
+        run: |
+          ./gradlew tasks -Pversion=${{ env.RELEASE_VERSION }} | grep install- | cut -d " " -f1 | xargs -I{} ./gradlew -Pversion=${{ env.RELEASE_VERSION }} {} ${{ inputs.server-install-gradle-arguments }}
+
+      # Runs before the server package is uploaded, so a failing gate stops the upload and the downstream RPM build.
+      - name: Trivy scan server distribution
+        if: inputs.trivy-scan
+        uses: genesislcap/appdev-workflows/build-image/trivy-scanning@develop
+        with:
+          scan-type: rootfs
+          scan-ref: ${{ inputs.working-directory }}/server/.genesis-home
+          app-name: ${{ inputs.product_name }}
+          severity-threshold: ${{ inputs.trivy-severity-threshold }}
+          fail-build: ${{ inputs.security-fail-build || inputs.trivy-fail-build }}
+          license-full: ${{ inputs.trivy-license-full }}
+          output-dir: ${{ inputs.working-directory }}/trivy-reports
+
       - name: Create Giant Server Zip
         if: inputs.upload
         shell: bash
         working-directory: "${{ inputs.working-directory }}/server"
         run: |
-          ./gradlew tasks -Pversion=${{ env.RELEASE_VERSION }} | grep install- | cut -d " " -f1 | xargs -I{} ./gradlew -Pversion=${{ env.RELEASE_VERSION }} {} ${{ inputs.server-install-gradle-arguments }}
           cd .genesis-home
           pwd
           ls -la
