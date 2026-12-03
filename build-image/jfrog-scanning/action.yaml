@@ -91,16 +91,28 @@ runs:
           gradle_args+=("--no-daemon")
         fi
 
-        if ./gradlew tasks --all -q \
-          "${gradle_args[@]}" \
-          ${{ inputs.build-server-arguments }} \
-          2>/dev/null |
-          grep -qE '(^|[[:space:]:])appDistZip([[:space:]]|$)'; then
+        tasks_output="$(
+          ./gradlew tasks --all -q \
+            "${gradle_args[@]}" \
+            ${{ inputs.build-server-arguments }} \
+            2>/dev/null || true
+        )"
+
+        if grep -qE '(^|[[:space:]:])appDistZip([[:space:]]|$)' <<< "$tasks_output"; then
           echo "appDistZip=true" >> "$GITHUB_OUTPUT"
           echo "appDistZip task is available."
         else
           echo "appDistZip=false" >> "$GITHUB_OUTPUT"
           echo "::warning::appDistZip task is not available."
+        fi
+
+        # GSF 10+ reads build/genesis/project-catalog/project-catalog.json while
+        # resolving the appDistZip task graph, so it must be generated first.
+        if grep -qE '(^|[[:space:]:])projectCatalogBuilder([[:space:]]|$)' <<< "$tasks_output"; then
+          echo "projectCatalogBuilder=true" >> "$GITHUB_OUTPUT"
+          echo "projectCatalogBuilder task is available."
+        else
+          echo "projectCatalogBuilder=false" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Build the dist
@@ -119,6 +131,15 @@ runs:
 
         if [ "${{ inputs.enable-repo-cache }}" != "true" ]; then
           gradle_args+=("--no-daemon")
+        fi
+
+        # Must be a separate invocation: Gradle resolves the full task graph
+        # (which needs project-catalog.json on GSF 10+) before running any task.
+        if [ "${{ steps.check_task.outputs.projectCatalogBuilder }}" = "true" ]; then
+          echo "Generating project catalog before appDistZip..."
+          ./gradlew projectCatalogBuilder \
+            "${gradle_args[@]:1}" \
+            ${{ inputs.build-server-arguments }}
         fi
 
         ./gradlew \
