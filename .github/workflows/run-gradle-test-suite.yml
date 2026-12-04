@@ -307,15 +307,34 @@ jobs:
     #   with:
     #     ref: gh-pages
     #     path: gh-pages
-    - name: Generate Allure report
-      uses: simple-elf/allure-report-action@master
+    # Install Allure CLI in a regular step (not a Docker action) so a download
+    # failure cannot fail job setup and skip the tests. Artifactory first,
+    # Maven Central as fallback (Maven Central rate-limits the runners: 429).
+    - name: Install Allure CLI
       if: always()
-      id: allure-report
-      with:
-        # gh_pages: gh-pages
-        allure_results: ${{ inputs.test-root-path }}/build/allure-results
-        allure_history: allure-history
-        subfolder: ${{ inputs.profile }}
+      env:
+        ALLURE_VERSION: 2.44.0
+      run: |
+        P=io/qameta/allure/allure-commandline/$ALLURE_VERSION/allure-commandline-$ALLURE_VERSION.tgz
+        curl -fsSL --retry 5 --retry-delay 10 \
+          -u "$genesisArtifactoryUser:$genesisArtifactoryPassword" \
+          -o /tmp/allure.tgz "https://genesisglobal.jfrog.io/genesisglobal/dev-repo/$P" \
+        || curl -fsSL --retry 5 --retry-delay 30 -o /tmp/allure.tgz "https://repo.maven.apache.org/maven2/$P"
+        tar -xzf /tmp/allure.tgz -C "$RUNNER_TEMP"
+        rm -f /tmp/allure.tgz
+        echo "$RUNNER_TEMP/allure-$ALLURE_VERSION/bin" >> "$GITHUB_PATH"
+
+    - name: Generate Allure report
+      if: always()
+      env:
+        RESULTS: ${{ inputs.test-root-path }}/build/allure-results
+        HIST: allure-history/${{ inputs.profile }}
+        RUN: ${{ github.run_number }}
+      run: |
+        mkdir -p "$HIST"
+        allure generate --clean "$RESULTS" -o allure-report
+        cp -r allure-report/. "$HIST/$RUN"
+        echo "<!DOCTYPE html><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"0; URL=$RUN/index.html\">" > "$HIST/index.html"
 
     - name: Upload Allure Report
       if: always()
