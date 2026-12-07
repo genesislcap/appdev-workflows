@@ -1,0 +1,92 @@
+name: '🔀 Claude PR Review'
+
+# Reviews a pull request when it is opened or marked ready for review, and again
+# when a member comments `@genesis-ai /review` on it (any text after the command is
+# passed on as the request). Drafts, forks and bot PRs are skipped.
+#
+# This thin trigger is the copy-paste pattern for consumer wrappers: it calls the
+# local reusable with empty/default `review_instructions` (no product blurb).
+#
+# To review any PR by hand, or test changes to the review from a branch:
+#   gh workflow run claude-pr-review.yml --ref <branch> -f pr_number=<n>
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Pull request to review'
+        required: true
+        type: 'string'
+      request:
+        description: 'Optional focus for the review'
+        required: false
+        type: 'string'
+  pull_request:
+    types:
+      - 'opened'
+      - 'reopened'
+      - 'ready_for_review'
+  issue_comment:
+    types:
+      - 'created'
+
+permissions:
+  contents: 'read'
+  issues: 'write'
+  pull-requests: 'write'
+
+jobs:
+  prepare:
+    if: |-
+      github.event_name == 'workflow_dispatch' || (
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.draft == false &&
+        github.event.pull_request.head.repo.fork == false &&
+        github.event.pull_request.user.type != 'Bot'
+      ) || (
+        github.event_name == 'issue_comment' &&
+        github.event.issue.pull_request &&
+        github.event.sender.type == 'User' &&
+        startsWith(github.event.comment.body, '@genesis-ai /review') &&
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+      )
+    runs-on: 'ubuntu-latest'
+    outputs:
+      pr_number: '${{ steps.context.outputs.pr_number }}'
+      additional_context: '${{ steps.context.outputs.additional_context }}'
+    steps:
+      - name: 'Compose review inputs'
+        id: 'context'
+        env:
+          EVENT_NAME: '${{ github.event_name }}'
+          PR_NUMBER: '${{ github.event.pull_request.number || github.event.issue.number || inputs.pr_number }}'
+          COMMENT_BODY: '${{ github.event.comment.body }}'
+          DISPATCH_REQUEST: '${{ inputs.request }}'
+        run: |-
+          echo "pr_number=${PR_NUMBER}" >> "${GITHUB_OUTPUT}"
+          if [[ "${EVENT_NAME}" == 'issue_comment' ]]; then
+            # Strip leading `@genesis-ai /review` so only optional focus text is passed.
+            context="${COMMENT_BODY#@genesis-ai /review}"
+            context="${context#"${context%%[![:space:]]*}"}"
+            context="${context%"${context##*[![:space:]]}"}"
+          else
+            context="${DISPATCH_REQUEST}"
+          fi
+          {
+            echo 'additional_context<<EOF'
+            printf '%s\n' "${context}"
+            echo 'EOF'
+          } >> "${GITHUB_OUTPUT}"
+
+  review:
+    needs: 'prepare'
+    if: ${{ needs.prepare.result == 'success' }}
+    uses: './.github/workflows/claude-review.yml'
+    permissions:
+      contents: 'read'
+      issues: 'write'
+      pull-requests: 'write'
+    with:
+      pr_number: '${{ needs.prepare.outputs.pr_number }}'
+      additional_context: '${{ needs.prepare.outputs.additional_context }}'
+    secrets: 'inherit'
