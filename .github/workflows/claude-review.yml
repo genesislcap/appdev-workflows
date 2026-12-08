@@ -3,7 +3,9 @@ name: '🔎 Claude Review'
 # Reviews one pull request with Claude and posts the result as one PR review:
 # inline comments for 🔴/🟠 findings, and a summary.
 #
-# Reusable from other genesislcap repositories:
+# Reusable from other genesislcap repositories.
+#
+# Without JIRA (Foundation UI-style):
 #
 #   jobs:
 #     review:
@@ -11,10 +13,40 @@ name: '🔎 Claude Review'
 #       with:
 #         pr_number: '${{ github.event.pull_request.number }}'
 #         review_instructions: 'What matters most in this repository.'
+#         additional_context: '${{ needs.prepare.outputs.additional_context }}'
 #       secrets: 'inherit'
 #
-# The caller needs an ANTHROPIC_API_KEY secret, and grants `contents: read`,
-# `issues: write` and `pull-requests: write`.
+# With JIRA ticket prefetch (TAM-style). Parses `[ABC-123]` from the PR title and,
+# when JIRA_URL / JIRA_API_TOKEN / JIRA_USER are present, merges ticket fields into
+# `.claude-review/request.md`. Missing secrets or a failed fetch only warn; the
+# review still runs.
+#
+#   jobs:
+#     review:
+#       uses: 'genesislcap/appdev-workflows/.github/workflows/claude-review.yml@develop'
+#       with:
+#         pr_number: '${{ needs.prepare.outputs.pr_number }}'
+#         review_instructions: 'See AGENTS.md and .claude/docs/review-criteria.md…'
+#         additional_context: '${{ needs.prepare.outputs.additional_context }}'
+#         jira_context: true
+#       secrets: 'inherit'
+#
+# Secrets: ANTHROPIC_API_KEY (required). Optional GH_APP_PRIVATE_KEY + vars.GH_APP_ID
+# for a GitHub App identity. Optional JIRA_URL / JIRA_API_TOKEN / JIRA_USER when
+# jira_context is true. Callers typically pass `secrets: inherit`.
+#
+# Permissions on the caller: `contents: read`, `issues: write`, `pull-requests: write`.
+#
+# Bot / automation PRs are filtered in the *caller* trigger `if:`, not here.
+# Two common patterns:
+#   - Skip all bots (Foundation UI / appdev thin trigger):
+#       github.event.pull_request.user.type != 'Bot'
+#   - Allowlist specific automation logins (TAM):
+#       github.event.pull_request.user.type != 'Bot' ||
+#       contains(fromJSON('["tampatchprautomerger[bot]","dependabot[bot]"]'),
+#                github.event.pull_request.user.login)
+# Keep that gate on the thin wrapper; do not pass a tools or bot-login override
+# into this reusable.
 #
 # Pull requests from forks are refused before anything is checked out, whatever
 # the trigger. The model reads untrusted PR content, so it gets no shell, no
@@ -115,7 +147,7 @@ jobs:
           if [[ "${fork}" != 'false' ]]; then
             echo "::notice::#${PR_NUMBER} comes from a fork, so it is not reviewed"
             gh pr comment "${PR_NUMBER}" --repo "${REPOSITORY}" \
-              --body '🤖 Claude only reviews pull requests from branches in this repository, and this one comes from a fork.'
+              --body '🤖 genesis-ai only reviews pull requests from branches in this repository, and this one comes from a fork.'
           fi
 
       # The PR head, so file line numbers match the RIGHT side of the diff.
@@ -385,7 +417,7 @@ jobs:
             }
             const summary = text(output.summary, 1500);
             if (!summary) {
-              core.setFailed('Claude returned no review summary.');
+              core.setFailed('genesis-ai returned no review summary.');
               return;
             }
             const feedback = (Array.isArray(output.general_feedback) ? output.general_feedback : [])
@@ -464,7 +496,7 @@ jobs:
                 out.push('', '## 📍 Findings', '', ...unattached.map((f) => `- ${where(f)}: ${f.body}`));
               }
               if (feedback.length) out.push('', '## 🔍 General Feedback', '', ...feedback.map((item) => `- ${item}`));
-              out.push('', `<sub>Claude review (${process.env.MODEL}) · [run](${process.env.RUN_URL})</sub>`);
+              out.push('', `<sub>genesis-ai review (${process.env.MODEL}) · [run](${process.env.RUN_URL})</sub>`);
               return out.join('\n');
             };
             const review = (comments, unattached) =>
@@ -501,6 +533,6 @@ jobs:
           GH_TOKEN: '${{ steps.mint_identity_token.outputs.token || github.token }}'
           REPOSITORY: '${{ github.repository }}'
           PR_NUMBER: '${{ inputs.pr_number }}'
-          MESSAGE: '🤖 The Claude review failed. See [the logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) for details.'
+          MESSAGE: '🤖 The genesis-ai review failed. See [the logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) for details.'
         run: |-
           gh pr comment "${PR_NUMBER}" --repo "${REPOSITORY}" --body "${MESSAGE}"
