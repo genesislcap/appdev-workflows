@@ -1,0 +1,76 @@
+{
+  "fields": {
+    "summary": "Fixture ticket",
+    "status": {
+      "name": "In Progress"
+    },
+    "issuetype": {
+      "name": "Story"
+    },
+    "priority": {
+      "name": "Major"
+    },
+    "labels": [
+      "fixture"
+    ],
+    "description": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Acceptance criteria"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Rates are taken from the attached grid."
+            }
+          ]
+        },
+        {
+          "type": "mediaSingle",
+          "attrs": {
+            "layout": "center"
+          },
+          "content": [
+            {
+              "type": "media",
+              "attrs": {
+                "id": "m9",
+                "type": "file",
+                "alt": "rate-grid.png"
+              }
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "inlineCard",
+              "attrs": {
+                "url": "https://example.invalid/browse/ABC-1"
+              }
+            },
+            {
+              "type": "text",
+              "text": " for the interface contract."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

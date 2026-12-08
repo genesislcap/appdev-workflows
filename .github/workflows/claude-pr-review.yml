@@ -6,6 +6,15 @@ name: '🔀 Claude PR Review'
 #
 # This thin trigger is the copy-paste pattern for consumer wrappers: it calls the
 # local reusable with empty/default `review_instructions` (no product blurb).
+# Pass `jira_context: true` on the reusable call when the consumer wants ticket
+# prefetch (see claude-review.yml). Bot filtering stays on this trigger `if:` —
+# not in the reusable:
+#   - Skip all bots (this file / Foundation UI):
+#       github.event.pull_request.user.type != 'Bot'
+#   - Allowlist specific automation logins (TAM-style), instead of the line above:
+#       (github.event.pull_request.user.type != 'Bot' ||
+#        contains(fromJSON('["tampatchprautomerger[bot]","dependabot[bot]"]'),
+#                 github.event.pull_request.user.login))
 #
 # To review any PR by hand, or test changes to the review from a branch:
 #   gh workflow run claude-pr-review.yml --ref <branch> -f pr_number=<n>
