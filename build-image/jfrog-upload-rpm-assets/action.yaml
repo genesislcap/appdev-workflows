@@ -95,10 +95,11 @@ runs:
         trap 'rm -rf "$stage"' EXIT
         unzip -q "${zips[0]}" -d "$stage"
 
-        # The RPM unpacks this tarball into $GENESIS_HOME, so genesis/ must be at the root.
-        # A FULL_APPLICATION zip would have everything under server/ and break the install.
-        if [ ! -d "$stage/genesis" ]; then
-          echo "::error::Unexpected layout in ${zips[0]}, no genesis/ at the root. Top-level entries:"
+        # The RPM unpacks this tarball into $GENESIS_HOME and sources genesis/util/setup.sh from it,
+        # so that file must be at the root. A FULL_APPLICATION zip has everything under server/ and
+        # would break the install. (A module named "genesis" alone is not enough, so check the file.)
+        if [ ! -f "$stage/genesis/util/setup.sh" ]; then
+          echo "::error::Unexpected layout in ${zips[0]}, no genesis/util/setup.sh at the root. Top-level entries:"
           ls -la "$stage"
           exit 1
         fi
