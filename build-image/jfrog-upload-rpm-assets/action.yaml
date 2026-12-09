@@ -18,6 +18,12 @@ inputs:
     required: true
   jfrog-password:
     required: true
+  use-app-dist-zip:
+    description: >-
+      Build the server tarball from the appDistZip distribution, which applies the app's Gradle
+      constraints, instead of the deprecated install-* tasks. Fails if the build has no appDistZip task.
+    default: "false"
+    required: false
 
 runs:
   using: "composite"
@@ -34,7 +40,78 @@ runs:
         RELEASE_VERSION=$(echo "${{ inputs.version }}" | sed 's/\//-/g')
         echo "RELEASE_VERSION=$RELEASE_VERSION" >> $GITHUB_ENV
 
+    - name: Create Giant Server Zip from appDistZip
+      if: inputs.use-app-dist-zip == 'true'
+      shell: bash
+      working-directory: "${{ inputs.working-directory }}/${{ inputs.server-path }}"
+      env:
+        JFROG_USERNAME: ${{ inputs.jfrog-username }}
+        JFROG_PASSWORD: ${{ inputs.jfrog-password }}
+        PRODUCT_NAME: ${{ inputs.product-name }}
+      run: |
+        set -euo pipefail
+
+        gradle_args=(
+          "-Pversion=${RELEASE_VERSION}"
+          "-PgenesisArtifactoryUser=${JFROG_USERNAME}"
+          "-PgenesisArtifactoryPassword=${JFROG_PASSWORD}"
+          "-PpackagingStrategy=SERVER_ONLY"
+        )
+
+        tasks_output="$(./gradlew tasks --all -q "${gradle_args[@]}" 2>/dev/null || true)"
+
+        if ! grep -qE '(^|[[:space:]:])appDistZip([[:space:]]|$)' <<< "$tasks_output"; then
+          echo "::error::use-app-dist-zip is true but this build has no appDistZip task"
+          exit 1
+        fi
+
+        # GSF 10+ reads the project catalog while resolving appDistZip, so generate it in its own
+        # invocation first (same as jfrog-scanning).
+        if grep -qE '(^|[[:space:]:])projectCatalogBuilder([[:space:]]|$)' <<< "$tasks_output"; then
+          ./gradlew projectCatalogBuilder "${gradle_args[@]}"
+        fi
+
+        # A zip left by an earlier step (e.g. jfrog-scanning, which builds the FULL_APPLICATION layout)
+        # must not be reused: remove it so appDistZip rebuilds it with SERVER_ONLY.
+        # The zip name carries the project version, not RELEASE_VERSION, so match any version.
+        shopt -s nullglob
+        rm -f -- */build/dist/*.zip
+
+        ./gradlew appDistZip "${gradle_args[@]}"
+
+        zips=(*/build/dist/*.zip)
+        if [ "${#zips[@]}" -ne 1 ]; then
+          echo "::error::Expected exactly one appDistZip output matching */build/dist/*.zip, found ${#zips[@]}"
+          printf ' - %s\n' "${zips[@]}"
+          exit 1
+        fi
+
+        if ! command -v unzip > /dev/null; then
+          echo "::error::unzip is not available on this runner"
+          exit 1
+        fi
+
+        stage="$(mktemp -d)"
+        trap 'rm -rf "$stage"' EXIT
+        unzip -q "${zips[0]}" -d "$stage"
+
+        # The RPM unpacks this tarball into $GENESIS_HOME and sources genesis/util/setup.sh from it,
+        # so that file must be at the root. A FULL_APPLICATION zip has everything under server/ and
+        # would break the install. (A module named "genesis" alone is not enough, so check the file.)
+        if [ ! -f "$stage/genesis/util/setup.sh" ]; then
+          echo "::error::Unexpected layout in ${zips[0]}, no genesis/util/setup.sh at the root. Top-level entries:"
+          ls -la "$stage"
+          exit 1
+        fi
+
+        out="$(pwd)/build/distributions/genesis_${PRODUCT_NAME}_package-${RELEASE_VERSION}.tar.gz"
+        (cd "$stage" && tar czf "$out" -- *)
+        ls -la "$stage"
+        ls -la "$out"
+        tar tvzf "$out" | sed -n '1,40p'
+
     - name: Create Giant Server Zip
+      if: inputs.use-app-dist-zip != 'true'
       shell: bash
       working-directory: "${{ inputs.working-directory }}/${{ inputs.server-path }}"
       run: |
