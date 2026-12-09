@@ -71,12 +71,17 @@ runs:
           ./gradlew projectCatalogBuilder "${gradle_args[@]}"
         fi
 
+        # A zip left by an earlier step (e.g. jfrog-scanning, which builds the FULL_APPLICATION layout)
+        # must not be reused: remove it so appDistZip rebuilds it with SERVER_ONLY.
+        # The zip name carries the project version, not RELEASE_VERSION, so match any version.
+        shopt -s nullglob
+        rm -f -- */build/dist/*.zip
+
         ./gradlew appDistZip "${gradle_args[@]}"
 
-        shopt -s nullglob
-        zips=(*/build/dist/*-"${RELEASE_VERSION}".zip)
+        zips=(*/build/dist/*.zip)
         if [ "${#zips[@]}" -ne 1 ]; then
-          echo "::error::Expected exactly one appDistZip output matching */build/dist/*-${RELEASE_VERSION}.zip, found ${#zips[@]}"
+          echo "::error::Expected exactly one appDistZip output matching */build/dist/*.zip, found ${#zips[@]}"
           printf ' - %s\n' "${zips[@]}"
           exit 1
         fi
