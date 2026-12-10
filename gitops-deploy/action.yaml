@@ -1,0 +1,90 @@
+name: GitOps Deploy
+description: >
+  Records an app image tag in cluster-applications-gitops and waits until
+  ArgoCD has synced that revision and the app is Healthy. App-dev wrapper
+  around genesiscicd/gitops-actions (gitops-update + argocd-wait).
+
+inputs:
+  client-id:
+    description: GitHub App client ID of the GitOps bot (GITOPS_BOT_CLIENT_ID).
+    required: true
+  private-key:
+    description: GitHub App private key of the GitOps bot (GITOPS_BOT_PRIVATE_KEY).
+    required: true
+  argocd-token:
+    description: Read-only ArgoCD token for status checks (ARGOCD_TOKEN).
+    required: true
+  app-path:
+    description: App folder in cluster-applications-gitops, e.g. genesis-shared/internal/genesis-pricing/dev/euw2
+    required: true
+  image-tag:
+    description: Image tag to deploy (must already exist in ECR).
+    required: true
+  argocd-app:
+    description: ArgoCD application name, e.g. internal-genesis-pricing-dev-euw2
+    required: true
+  mode:
+    description: "push: commit to main. pr: open a pull request."
+    required: false
+    default: push
+  tag-key:
+    description: yq path of the image tag in values.yaml
+    required: false
+    default: .genesis-app.image.tag
+  timeout:
+    description: Seconds to wait for Synced + Healthy.
+    required: false
+    default: "2700"
+
+outputs:
+  changed:
+    description: true if the GitOps tag was changed.
+    value: ${{ steps.gitops.outputs.changed }}
+  commit-sha:
+    description: GitOps commit that carries the tag.
+    value: ${{ steps.gitops.outputs.commit-sha }}
+  sync:
+    description: Last ArgoCD sync status.
+    value: ${{ steps.wait.outputs.sync }}
+  health:
+    description: Last ArgoCD health status.
+    value: ${{ steps.wait.outputs.health }}
+  revision:
+    description: GitOps commit ArgoCD observed.
+    value: ${{ steps.wait.outputs.revision }}
+
+runs:
+  using: composite
+  steps:
+    - name: Validate image-tag
+      shell: bash
+      env:
+        IMAGE_TAG: ${{ inputs.image-tag }}
+      run: |
+        set -euo pipefail
+        if [[ ! "$IMAGE_TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+          echo "::error::image-tag '$IMAGE_TAG' is not a valid image tag"
+          exit 1
+        fi
+
+    - name: Record desired state
+      id: gitops
+      uses: genesiscicd/gitops-actions/gitops-update@v1
+      with:
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
+        app-path: ${{ inputs.app-path }}
+        image-tag: ${{ inputs.image-tag }}
+        mode: ${{ inputs.mode }}
+        tag-key: ${{ inputs.tag-key }}
+
+    - name: Wait for ArgoCD sync and health
+      id: wait
+      uses: genesiscicd/gitops-actions/argocd-wait@v1
+      with:
+        argocd-token: ${{ inputs.argocd-token }}
+        app: ${{ inputs.argocd-app }}
+        revision: ${{ steps.gitops.outputs.commit-sha }}
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
+        timeout: ${{ inputs.timeout }}
