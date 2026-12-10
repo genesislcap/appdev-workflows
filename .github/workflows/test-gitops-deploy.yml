@@ -1,0 +1,78 @@
+name: Test GitOps deploy (manual)
+
+# PoC-style dispatch to exercise gitops-deploy against a real app folder.
+# Defaults target genesis-pricing on shared-dev.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image-tag:
+        description: "Full image tag to write, e.g. genesis-pricing_1.51"
+        required: true
+        type: string
+      app-path:
+        description: "App folder inside cluster-applications-gitops"
+        required: false
+        type: string
+        default: genesis-shared/internal/genesis-pricing/dev/euw2
+      argocd-app:
+        description: "ArgoCD application name"
+        required: false
+        type: string
+        default: internal-genesis-pricing-dev-euw2
+      timeout:
+        description: "Seconds to wait for Synced + Healthy"
+        required: false
+        type: string
+        default: "2700"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-gitops-deploy-${{ inputs.argocd-app }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: GitOps deploy
+    runs-on: appdev-selfhosted-al2023-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./gitops-deploy
+        id: deploy
+        with:
+          client-id: ${{ vars.GITOPS_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.GITOPS_BOT_PRIVATE_KEY }}
+          argocd-token: ${{ secrets.ARGOCD_TOKEN }}
+          app-path: ${{ inputs.app-path }}
+          image-tag: ${{ inputs.image-tag }}
+          argocd-app: ${{ inputs.argocd-app }}
+          timeout: ${{ inputs.timeout }}
+
+      - name: Summary
+        if: always()
+        env:
+          IMAGE_TAG: ${{ inputs.image-tag }}
+          APP_PATH: ${{ inputs.app-path }}
+          ARGOCD_APP: ${{ inputs.argocd-app }}
+          CHANGED: ${{ steps.deploy.outputs.changed }}
+          COMMIT_SHA: ${{ steps.deploy.outputs.commit-sha }}
+          SYNC: ${{ steps.deploy.outputs.sync }}
+          HEALTH: ${{ steps.deploy.outputs.health }}
+          REVISION: ${{ steps.deploy.outputs.revision }}
+        run: |
+          {
+            echo "### Test GitOps deploy"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| App path | \`${APP_PATH}\` |"
+            echo "| ArgoCD app | [\`${ARGOCD_APP}\`](https://argocd.ops.genesis.global/applications/${ARGOCD_APP}) |"
+            echo "| Tag | \`${IMAGE_TAG}\` |"
+            echo "| GitOps changed | ${CHANGED:-n/a} |"
+            echo "| GitOps commit | ${COMMIT_SHA:-none} |"
+            echo "| Sync | ${SYNC:-n/a} |"
+            echo "| Health | ${HEALTH:-n/a} |"
+            echo "| Observed revision | ${REVISION:-n/a} |"
+          } >> "$GITHUB_STEP_SUMMARY"
