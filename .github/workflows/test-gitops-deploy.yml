@@ -36,7 +36,7 @@ concurrency:
 jobs:
   deploy:
     name: GitOps deploy
-    runs-on: appdev-selfhosted-al2023-arm
+    runs-on: appdev-selfhosted-al2023
     steps:
       - uses: actions/checkout@v4
 
