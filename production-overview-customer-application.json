@@ -1,0 +1,766 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [
+            {
+              "targetBlank": true,
+              "title": "",
+              "url": "http://172.20.6.78:3000/d/3c09ac7c-a5ad-4884-b566-5b3f9db7727d/application-overview?orgId=1&var-Environment=Production&var-Client=${__field.name}"
+            }
+          ],
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "#EAB839",
+                "value": 1
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none",
+          "unitScale": true
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 30,
+          "valueSize": 30
+        },
+        "textMode": "name",
+        "wideLayout": true
+      },
+      "pluginVersion": "10.3.3",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dd5a6d3c-1f7d-4cd5-a512-1f9627825bae"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "label_join(script_genesis_process{environment=\"Production\", application!=\"Strongswan\", application!=\"nginx\", application!=\"fdb\"}, \"customer_app\", \" / \", \"Customer\", \"application\")",
+          "format": "time_series",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "{{Customer}} / {{application}}",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "bbe92b60-bbfb-4822-b2a5-b40c3d7d56ce"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "label_join(script_genesis_process{environment=\"Production\", application!=\"Strongswan\", application!=\"nginx\", application!=\"fdb\"}, \"customer_app\", \" / \", \"Customer\", \"application\")",
+          "format": "time_series",
+          "hide": false,
+          "instant": true,
+          "interval": "",
+          "legendFormat": "{{Customer}} / {{application}}",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "Application Summary",
+      "transformations": [
+        {
+          "id": "joinByLabels",
+          "options": {
+            "join": [
+              "environment",
+              "instance",
+              "lable"
+            ],
+            "value": "customer_app"
+          }
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": " "
+                  }
+                },
+                "fieldName": "lable"
+              },
+              {
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": "\\d{4}-\\d{2}-\\d{2}"
+                  }
+                },
+                "fieldName": "lable"
+              },
+              {
+                "config": {
+                  "id": "isNull",
+                  "options": {}
+                },
+                "fieldName": "lable"
+              },
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": ""
+                  }
+                },
+                "fieldName": "lable"
+              }
+            ],
+            "match": "any",
+            "type": "exclude"
+          }
+        },
+        {
+          "id": "reduce",
+          "options": {
+            "includeTimeField": false,
+            "mode": "reduceFields",
+            "reducers": [
+              "min"
+            ]
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dd5a6d3c-1f7d-4cd5-a512-1f9627825bae"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "links": [
+            {
+              "targetBlank": true,
+              "title": "",
+              "url": "http://172.20.5.169/monitoring.php"
+            }
+          ],
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "noValue": "N/A",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 90
+              },
+              {
+                "color": "red",
+                "value": 95
+              }
+            ]
+          },
+          "unit": "percent",
+          "unitScale": true
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Neptune"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": true,
+                    "title": "",
+                    "url": "http://172.20.5.169/neptunemonitoring.php"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "id": 7,
+      "links": [],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 30,
+          "valueSize": 30
+        },
+        "textMode": "name",
+        "wideLayout": true
+      },
+      "pluginVersion": "10.3.3",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dd5a6d3c-1f7d-4cd5-a512-1f9627825bae"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "100 - avg by(instance) (irate(node_cpu_seconds_total{mode=\"idle\", environment=\"Production\"}[2m])) * 100",
+          "format": "table",
+          "hide": false,
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dd5a6d3c-1f7d-4cd5-a512-1f9627825bae"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "(1 - ((avg_over_time(node_memory_MemFree_bytes{environment=\"Production\"}[10m]) + avg_over_time(node_memory_Cached_bytes{environment=\"Production\" }[10m]) + avg_over_time(node_memory_Buffers_bytes{environment=\"Production\"}[10m])) / avg_over_time(node_memory_MemTotal_bytes{environment=\"Production\"}[10m]))) * 100",
+          "format": "table",
+          "hide": false,
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dd5a6d3c-1f7d-4cd5-a512-1f9627825bae"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "100 - (node_filesystem_avail_bytes{environment=\"Production\", device=\"/dev/nvme0n1p1\"} / node_filesystem_size_bytes{environment=\"Production\", device=\"/dev/nvme0n1p1\"} ) * 100 ",
+          "format": "table",
+          "hide": false,
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dd5a6d3c-1f7d-4cd5-a512-1f9627825bae"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "100 - (node_filesystem_avail_bytes{environment=\"Production\", device=\"/dev/nvme1n1\"} / node_filesystem_size_bytes{environment=\"Production\", device=\"/dev/nvme1n1\"} ) * 100 ",
+          "format": "table",
+          "hide": false,
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dd5a6d3c-1f7d-4cd5-a512-1f9627825bae"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "100 - (node_filesystem_avail_bytes{environment=\"Production\", device=\"/dev/nvme2n1\"} / node_filesystem_size_bytes{environment=\"Production\", device=\"/dev/nvme2n1\"} ) * 100 ",
+          "format": "table",
+          "hide": false,
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "E"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dd5a6d3c-1f7d-4cd5-a512-1f9627825bae"
+          },
+          "editorMode": "builder",
+          "exemplar": false,
+          "expr": "script_genesis_process{environment=\"Production\"}",
+          "format": "table",
+          "hide": false,
+          "instant": true,
+          "legendFormat": "{{Customer}} {{instance}}",
+          "range": false,
+          "refId": "F"
+        }
+      ],
+      "title": "Infra Summary",
+      "transformations": [
+        {
+          "filter": {
+            "id": "byRefId",
+            "options": "F"
+          },
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": ""
+                  }
+                },
+                "fieldName": "lable"
+              },
+              {
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": "\\d{4}-\\d{2}-\\d{2}"
+                  }
+                },
+                "fieldName": "lable"
+              }
+            ],
+            "match": "any",
+            "type": "exclude"
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Customer": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "Value #A": {
+                "aggregations": [
+                  "mean"
+                ],
+                "operation": "aggregate"
+              },
+              "Value #B": {
+                "aggregations": [
+                  "mean"
+                ],
+                "operation": "aggregate"
+              },
+              "Value #C": {
+                "aggregations": [
+                  "mean"
+                ],
+                "operation": "aggregate"
+              },
+              "Value #D": {
+                "aggregations": [
+                  "mean"
+                ],
+                "operation": "aggregate"
+              },
+              "Value #E": {
+                "aggregations": [
+                  "mean"
+                ],
+                "operation": "aggregate"
+              },
+              "Value #F": {
+                "aggregations": [
+                  "min"
+                ],
+                "operation": "aggregate"
+              },
+              "application": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "instance": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "lable": {
+                "aggregations": []
+              }
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Customer 2": true,
+              "Customer 3": true,
+              "Customer 4": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true,
+              "Time 5": true,
+              "Time 6": true,
+              "Value #A": false,
+              "Value #B": false,
+              "__name__": true,
+              "application 2": true,
+              "application 3": true,
+              "application 4": true,
+              "application 5": true,
+              "device": true,
+              "device 1": true,
+              "device 2": true,
+              "device 3": true,
+              "environment": true,
+              "environment 1": true,
+              "environment 2": true,
+              "environment 3": true,
+              "environment 4": true,
+              "environment 5": true,
+              "fstype": true,
+              "fstype 1": true,
+              "fstype 2": true,
+              "fstype 3": true,
+              "job": true,
+              "job 1": true,
+              "job 2": true,
+              "job 3": true,
+              "job 4": true,
+              "job 5": true,
+              "lable": true,
+              "mountpoint": true,
+              "mountpoint 1": true,
+              "mountpoint 2": true,
+              "mountpoint 3": true
+            },
+            "indexByName": {
+              "Customer 1": 0,
+              "Customer 2": 11,
+              "Customer 3": 20,
+              "Customer 4": 29,
+              "Customer 5": 38,
+              "Time 1": 3,
+              "Time 2": 6,
+              "Time 3": 10,
+              "Time 4": 19,
+              "Time 5": 28,
+              "Time 6": 37,
+              "Value #A": 5,
+              "Value #B": 9,
+              "Value #C": 18,
+              "Value #D": 27,
+              "Value #E": 36,
+              "Value #F": 4,
+              "__name__": 39,
+              "application 1": 1,
+              "application 2": 12,
+              "application 3": 21,
+              "application 4": 30,
+              "application 5": 40,
+              "device 1": 13,
+              "device 2": 22,
+              "device 3": 31,
+              "environment 1": 7,
+              "environment 2": 14,
+              "environment 3": 23,
+              "environment 4": 32,
+              "environment 5": 41,
+              "fstype 1": 15,
+              "fstype 2": 24,
+              "fstype 3": 33,
+              "instance": 2,
+              "job 1": 8,
+              "job 2": 16,
+              "job 3": 25,
+              "job 4": 34,
+              "job 5": 42,
+              "lable": 43,
+              "mountpoint 1": 17,
+              "mountpoint 2": 26,
+              "mountpoint 3": 35
+            },
+            "renameByName": {
+              "Customer 1": "Customer",
+              "Value #A": "CPU Usage",
+              "Value #B": "Memory Usage",
+              "Value #C": "Disk Usage (/)",
+              "Value #D": "Disk Usage (/var/log)",
+              "Value #E": "Disk Usage (/data)",
+              "Value #F": "App Status"
+            }
+          }
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "fdb"
+                  }
+                },
+                "fieldName": "application"
+              },
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "nginx"
+                  }
+                },
+                "fieldName": "application"
+              },
+              {
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "Strongswan"
+                  }
+                },
+                "fieldName": "application"
+              }
+            ],
+            "match": "any",
+            "type": "exclude"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Status",
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "Value #A (mean)",
+                "Value #B (mean)",
+                "Value #C (mean)",
+                "Value #D (mean)",
+                "Value #E (mean)"
+              ],
+              "reducer": "max"
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Customer 2": true,
+              "Time": true,
+              "Value #A (lastNotNull)": true,
+              "Value #B (lastNotNull)": true,
+              "Value #C (lastNotNull)": true,
+              "Value #D (lastNotNull)": true,
+              "Value #E (lastNotNull)": true,
+              "application": false,
+              "instance": false
+            },
+            "indexByName": {
+              "Customer": 0,
+              "Status": 4,
+              "Value #A (lastNotNull)": 5,
+              "Value #B (lastNotNull)": 6,
+              "Value #C (lastNotNull)": 7,
+              "Value #D (lastNotNull)": 8,
+              "Value #E (lastNotNull)": 9,
+              "Value #F (min)": 3,
+              "application": 1,
+              "instance": 2
+            },
+            "renameByName": {
+              "Status": "Infra Status",
+              "Value #A (lastNotNull)": "CPU Usage",
+              "Value #A (max)": "",
+              "Value #A (mean)": "CPU Usage",
+              "Value #B (lastNotNull)": "Memory Usage",
+              "Value #B (mean)": "Memory Usage",
+              "Value #C (lastNotNull)": "Disk Usage (/)",
+              "Value #C (mean)": "Disk Usage (/)",
+              "Value #D (lastNotNull)": "Disk Usage (/data)",
+              "Value #D (mean)": "Disk Usage (/data)",
+              "Value #E (lastNotNull)": "Disk Usage (/var/logs)",
+              "Value #E (mean)": "Disk Usage (/var/logs)",
+              "Value #F (min)": "App Status"
+            }
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "App Status": {
+                "aggregations": [
+                  "min"
+                ]
+              },
+              "Customer": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "Disk Usage (/var/logs)": {
+                "aggregations": []
+              },
+              "Infra Status": {
+                "aggregations": [
+                  "max"
+                ],
+                "operation": "aggregate"
+              },
+              "Value #A (mean)": {
+                "aggregations": []
+              }
+            }
+          }
+        },
+        {
+          "disabled": true,
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {},
+            "renameByName": {
+              "Customer": "${__field.name}"
+            }
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": []
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dd5a6d3c-1f7d-4cd5-a512-1f9627825bae"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 18
+      },
+      "id": 8,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "### Thresholds\n\n<span style=\"color:yellow\">⚠️**WARNING**⚠️ Amber: > 90% </span>\n\n<span style=\"color:red\">🔴**IMPORTANT**❗🔴 Red: > 95% </span>\n\n",
+        "mode": "markdown"
+      },
+      "pluginVersion": "10.3.3",
+      "type": "text"
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": [],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-1m",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Production Overview (Customer + Application)",
+  "uid": "prod-ovw-cust-app-20260825",
+  "version": 1,
+  "weekStart": ""
+}

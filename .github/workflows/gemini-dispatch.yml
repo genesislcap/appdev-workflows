@@ -2,15 +2,13 @@ name: '🔀 Gemini Dispatch'
 
 on:
   workflow_call:
+  # auto review disabled for now
   pull_request_review_comment:
     types:
       - 'created'
   pull_request_review:
     types:
       - 'submitted'
-  pull_request:
-    types:
-      - 'opened'
   issues:
     types:
       - 'opened'
@@ -46,9 +44,6 @@ jobs:
   dispatch:
     if: |-
       (
-        github.event_name == 'pull_request' &&
-        github.event.pull_request.head.repo.fork == false
-      ) || (
         github.event_name == 'issues' &&
         contains(fromJSON('["opened", "reopened"]'), github.event.action)
       ) || (
@@ -88,14 +83,11 @@ jobs:
         with:
           script: |
             const eventType = process.env.EVENT_TYPE;
-            // The body is absent for `pull_request` events, so default to a
-            // string rather than letting `.startsWith` throw on undefined.
+            // Default to empty string so `.startsWith` is safe when body is absent.
             const request = process.env.REQUEST || '';
             core.setOutput('request', request);
 
-            if (['pull_request.opened', 'pull_request.reopened'].includes(eventType)) {
-              core.setOutput('command', 'review');
-            } else if (['issues.opened', 'issues.reopened'].includes(eventType)) {
+            if (['issues.opened', 'issues.reopened'].includes(eventType)) {
               core.setOutput('command', 'triage');
             } else if (request.startsWith("@gemini-cli /review")) {
               core.setOutput('command', 'review');
