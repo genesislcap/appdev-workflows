@@ -252,27 +252,27 @@ jobs:
             fi
           fi
 
-      - name: Upload RPMs to S3
-        run: |
-          echo "Clear AWS credentials inherited from the environment"
-          unset AWS_ACCESS_KEY_ID
-          unset AWS_SECRET_ACCESS_KEY
-          unset AWS_SESSION_TOKEN
-          unset AWS_PROFILE
-          unset AWS_DEFAULT_PROFILE
-          echo "Delete any credential/config files"
-          rm -f ~/.aws/credentials ~/.aws/config
-
-          cd ~/rpmbuild/SRPMS/
-          ls -al
-          IFS=',' read -ra locations <<< "${{ inputs.artifactory_deploy_locations }}"
-          for location in "${locations[@]}"; do
-              aws s3 sync ~/rpmbuild/RPMS/noarch/ s3://product-rpms/"$location"
-          done
-
       - name: GET  RPM NAME
         id: upload-rpm
+        shell: bash
         run: |
+          set -euo pipefail
+          cd ~/rpmbuild/RPMS/noarch/
+          ls -al
+          shopt -s nullglob
+          rpms=( *.rpm )
+          if [ "${#rpms[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly 1 RPM in ~/rpmbuild/RPMS/noarch, found ${#rpms[@]}: ${rpms[*]:-none}"
+            exit 1
+          fi
+          echo "uploaded_rpm_name=${rpms[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload RPM to S3
+        shell: bash
+        env:
+          RPM_NAME: ${{ steps.upload-rpm.outputs.uploaded_rpm_name }}
+        run: |
+          set -euo pipefail
           echo "Clear AWS credentials inherited from the environment"
           unset AWS_ACCESS_KEY_ID
           unset AWS_SECRET_ACCESS_KEY
@@ -282,11 +282,12 @@ jobs:
           echo "Delete any credential/config files"
           rm -f ~/.aws/credentials ~/.aws/config
 
-          echo "Uploading files to s3 now...."
-          cd ~/rpmbuild/RPMS/noarch/
-          ls -al
-          uploaded_rpm_name=$(ls -1 *.rpm)
-          echo "uploaded_rpm_name=$uploaded_rpm_name" >> $GITHUB_OUTPUT
+          # Self-hosted runners are shared across products: upload only the RPM this job built,
+          # never the whole directory (DCD-5885).
+          IFS=',' read -ra locations <<< "${{ inputs.artifactory_deploy_locations }}"
+          for location in "${locations[@]}"; do
+              aws s3 cp ~/rpmbuild/RPMS/noarch/"$RPM_NAME" "s3://product-rpms/${location%/}/$RPM_NAME"
+          done
 
       - name: Notify failure on Slack
         uses: youscan/gitactions-slack-notification@3.0.0
