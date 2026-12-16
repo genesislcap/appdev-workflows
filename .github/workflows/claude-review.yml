@@ -17,9 +17,10 @@ name: '🔎 Claude Review'
 #       secrets: 'inherit'
 #
 # With JIRA ticket prefetch (TAM-style). Parses `[ABC-123]` from the PR title and,
-# when JIRA_URL / JIRA_TOKEN / JIRA_USER are present, merges ticket fields into
-# `.claude-review/request.md`. Missing secrets or a failed fetch only warn; the
-# review still runs.
+# when GENESIS_AI_JIRA_URL / GENESIS_AI_JIRA_TOKEN / GENESIS_AI_JIRA_USER are
+# present, merges ticket fields into `.claude-review/request.md`. Missing
+# secrets or a failed fetch only warn; the review still runs. These names are
+# separate from the older JIRA_URL / JIRA_TOKEN / JIRA_USER used elsewhere.
 #
 #   jobs:
 #     review:
@@ -32,8 +33,9 @@ name: '🔎 Claude Review'
 #       secrets: 'inherit'
 #
 # Secrets: ANTHROPIC_API_KEY (required). Optional GH_APP_PRIVATE_KEY + vars.GH_APP_ID
-# for a GitHub App identity. Optional JIRA_URL / JIRA_TOKEN / JIRA_USER when
-# jira_context is true. Callers typically pass `secrets: inherit`.
+# for a GitHub App identity. Optional GENESIS_AI_JIRA_URL / GENESIS_AI_JIRA_TOKEN /
+# GENESIS_AI_JIRA_USER when jira_context is true. Callers typically pass
+# `secrets: inherit`.
 #
 # Permissions on the caller: `contents: read`, `issues: write`, `pull-requests: write`.
 #
@@ -97,11 +99,11 @@ on:
         required: true
       GH_APP_PRIVATE_KEY:
         required: false
-      JIRA_URL:
+      GENESIS_AI_JIRA_URL:
         required: false
-      JIRA_TOKEN:
+      GENESIS_AI_JIRA_TOKEN:
         required: false
-      JIRA_USER:
+      GENESIS_AI_JIRA_USER:
         required: false
 
 concurrency:
@@ -180,13 +182,13 @@ jobs:
         id: 'fetch_jira'
         if: "${{ steps.pr.outputs.fork == 'false' && inputs.jira_context }}"
         env:
-          HAS_JIRA_SECRETS: ${{ secrets.JIRA_URL != '' && secrets.JIRA_TOKEN != '' && secrets.JIRA_USER != '' }}
+          HAS_JIRA_SECRETS: ${{ secrets.GENESIS_AI_JIRA_URL != '' && secrets.GENESIS_AI_JIRA_TOKEN != '' && secrets.GENESIS_AI_JIRA_USER != '' }}
           GH_TOKEN: '${{ steps.mint_identity_token.outputs.token || github.token }}'
           REPOSITORY: '${{ github.repository }}'
           PR_NUMBER: '${{ inputs.pr_number }}'
-          JIRA_URL: '${{ secrets.JIRA_URL }}'
-          JIRA_TOKEN: '${{ secrets.JIRA_TOKEN }}'
-          JIRA_USER: '${{ secrets.JIRA_USER }}'
+          JIRA_URL: '${{ secrets.GENESIS_AI_JIRA_URL }}'
+          JIRA_TOKEN: '${{ secrets.GENESIS_AI_JIRA_TOKEN }}'
+          JIRA_USER: '${{ secrets.GENESIS_AI_JIRA_USER }}'
           # Character counts. The criteria limit is roughly twice the largest section
           # measured across sampled tickets, so a whole section reaches the reviewer
           # while a runaway description still cannot flood the prompt.
@@ -194,7 +196,7 @@ jobs:
           AC_LIMIT: '8000'
         run: |-
           if [[ "${HAS_JIRA_SECRETS}" != 'true' ]]; then
-            echo "::notice::jira_context is enabled but JIRA_URL / JIRA_TOKEN / JIRA_USER are not set; continuing without ticket text."
+            echo "::notice::jira_context is enabled but GENESIS_AI_JIRA_URL / GENESIS_AI_JIRA_TOKEN / GENESIS_AI_JIRA_USER are not set; continuing without ticket text."
             exit 0
           fi
 
