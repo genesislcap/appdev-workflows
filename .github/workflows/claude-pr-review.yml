@@ -98,4 +98,5 @@ jobs:
     with:
       pr_number: '${{ needs.prepare.outputs.pr_number }}'
       additional_context: '${{ needs.prepare.outputs.additional_context }}'
+      jira_context: true
     secrets: 'inherit'
