@@ -1,0 +1,632 @@
+{
+  "fields": {
+    "summary": "Fixture ticket",
+    "status": {
+      "name": "In Progress"
+    },
+    "issuetype": {
+      "name": "Story"
+    },
+    "priority": {
+      "name": "Major"
+    },
+    "labels": [
+      "fixture"
+    ],
+    "description": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Background:",
+              "marks": [
+                {
+                  "type": "strong"
+                },
+                {
+                  "type": "underline"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. The upstream feed delivers records in batches and each batch is reconciled against the prior day position before any downstream message is produced. "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Requirement:",
+              "marks": [
+                {
+                  "type": "strong"
+                },
+                {
+                  "type": "underline"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "orderedList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Enable the stream for both record types."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Emit a message when a record is created, amended or cancelled."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Acceptance Criteria:",
+              "marks": [
+                {
+                  "type": "strong"
+                },
+                {
+                  "type": "underline"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "A: As per the requirements above.",
+              "marks": [
+                {
+                  "type": "strong"
+                },
+                {
+                  "type": "underline"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "B: First group:",
+              "marks": [
+                {
+                  "type": "strong"
+                },
+                {
+                  "type": "underline"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "orderedList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Create a record then amend it then cancel it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Create a record then split it then cancel one leg."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Table below describes the messages generated in each scenario."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "content": [
+            {
+              "type": "tableRow",
+              "content": [
+                {
+                  "type": "tableHeader",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Action"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "tableHeader",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Expected message"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tableRow",
+              "content": [
+                {
+                  "type": "tableCell",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Create a record"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "tableCell",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Status 0 for the new record"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tableRow",
+              "content": [
+                {
+                  "type": "tableCell",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Cancel a record"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "tableCell",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Status 4 for the cancellation"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "C: Second group:",
+              "marks": [
+                {
+                  "type": "strong"
+                },
+                {
+                  "type": "underline"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "orderedList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Create a second-type record then amend it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Amend tests must cover every material field."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "content": [
+            {
+              "type": "tableRow",
+              "content": [
+                {
+                  "type": "tableHeader",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Action"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "tableHeader",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Expected message"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tableRow",
+              "content": [
+                {
+                  "type": "tableCell",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Amend the record"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "tableCell",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Status 5 for the amendment"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Additional Information:",
+              "marks": [
+                {
+                  "type": "strong"
+                },
+                {
+                  "type": "underline"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Background research that is not a criterion and must not be extracted."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

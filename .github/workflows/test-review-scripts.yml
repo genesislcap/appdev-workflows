@@ -1,0 +1,33 @@
+name: '🧪 Review Script Tests'
+
+# The review harness scripts have no other coverage: they run only inside the review job,
+# where a fault shows up as a missing section in a posted review rather than as a failure.
+on:
+  pull_request:
+    paths:
+      - '.github/scripts/**'
+      - '.github/workflows/test-review-scripts.yml'
+  push:
+    branches:
+      - 'develop'
+      - 'master'
+    paths:
+      - '.github/scripts/**'
+
+defaults:
+  run:
+    shell: 'bash'
+
+jobs:
+  test:
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 5
+    steps:
+      - name: 'Checkout repository'
+        uses: 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8' # ratchet:actions/checkout@v6
+
+      # The oversized-description test only reproduces the original failure on Linux, where a
+      # pipe holds 64KB. On macOS the same case passes against the broken code, so this job is
+      # the only place that check means anything.
+      - name: 'Run JIRA ticket context tests'
+        run: '.github/scripts/test-jira-ticket-context.sh'

@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "summary": "Empty ticket",
+    "status": {
+      "name": "Open"
+    },
+    "issuetype": {
+      "name": "Task"
+    },
+    "priority": {
+      "name": "Low"
+    },
+    "labels": []
+  }
+}
