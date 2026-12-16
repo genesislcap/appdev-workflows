@@ -1,4 +1,4 @@
-name: '🔀 Claude PR Review'
+name: '🔀 Genesis AI PR Review'
 
 # Reviews a pull request when it is opened or marked ready for review, and again
 # when a member comments `@genesis-ai /review` on it (any text after the command is
@@ -7,7 +7,7 @@ name: '🔀 Claude PR Review'
 # This thin trigger is the copy-paste pattern for consumer wrappers: it calls the
 # local reusable with empty/default `review_instructions` (no product blurb).
 # Pass `jira_context: true` on the reusable call when the consumer wants ticket
-# prefetch (see claude-review.yml). Bot filtering stays on this trigger `if:` —
+# prefetch (see genesis-ai-review.yaml). Bot filtering stays on this trigger `if:` —
 # not in the reusable:
 #   - Skip all bots (this file / Foundation UI):
 #       github.event.pull_request.user.type != 'Bot'
@@ -17,7 +17,7 @@ name: '🔀 Claude PR Review'
 #                 github.event.pull_request.user.login))
 #
 # To review any PR by hand, or test changes to the review from a branch:
-#   gh workflow run claude-pr-review.yml --ref <branch> -f pr_number=<n>
+#   gh workflow run genesis-ai-pr-review.yml --ref <branch> -f pr_number=<n>
 
 on:
   workflow_dispatch:
@@ -93,7 +93,7 @@ jobs:
   review:
     needs: 'prepare'
     if: ${{ needs.prepare.result == 'success' }}
-    uses: './.github/workflows/claude-review.yml'
+    uses: './.github/workflows/genesis-ai-review.yaml'
     permissions:
       contents: 'read'
       issues: 'write'
