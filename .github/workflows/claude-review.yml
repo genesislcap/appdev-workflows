@@ -161,17 +161,18 @@ jobs:
           fetch-depth: 1
           persist-credentials: 'false'
 
-      # Always load parsers from this engine at github.workflow_sha — never from the
-      # PR head — so branch-controlled code cannot run with JIRA secrets in env.
-      # continue-on-error: a failed engine checkout skips ticket text instead of
-      # failing the whole review.
+      # Always load parsers from this reusable workflow's own commit — never from
+      # the PR head — so branch-controlled code cannot run with JIRA secrets in env.
+      # job.workflow_* is the called workflow (this file); github.workflow_* would
+      # be the caller and break cross-repo use. continue-on-error: a failed engine
+      # checkout skips ticket text instead of failing the whole review.
       - name: 'Checkout JIRA context scripts'
         if: "${{ steps.pr.outputs.fork == 'false' && inputs.jira_context }}"
         continue-on-error: true
         uses: 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8' # ratchet:actions/checkout@v6
         with:
-          repository: 'genesislcap/appdev-workflows'
-          ref: '${{ github.workflow_sha }}'
+          repository: '${{ job.workflow_repository }}'
+          ref: '${{ job.workflow_sha }}'
           sparse-checkout: |
             .github/scripts
           path: '.claude-review-engine'
