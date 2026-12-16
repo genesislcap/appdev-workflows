@@ -81,10 +81,13 @@ jobs:
           else
             context="${DISPATCH_REQUEST}"
           fi
+          # Random delimiter so comment/dispatch text cannot close the block early
+          # and inject outputs such as pr_number.
+          delim="EOF_$(uuidgen)"
           {
-            echo 'additional_context<<EOF'
-            printf '%s\n' "${context}"
-            echo 'EOF'
+            echo "additional_context<<${delim}"
+            printf '%s\n' "${context}" | grep -vxF "${delim}" || true
+            echo "${delim}"
           } >> "${GITHUB_OUTPUT}"
 
   review:

@@ -161,11 +161,10 @@ jobs:
           fetch-depth: 1
           persist-credentials: 'false'
 
-      # Cross-repo callers do not vendor these scripts; load them from this engine
-      # at the same SHA the reusable workflow is pinned to. On appdev itself the
-      # PR checkout already has them, so prefer the workspace copy when present.
-      # continue-on-error: a failed engine checkout must not block a self-test that
-      # already has .github/scripts in the PR head.
+      # Always load parsers from this engine at github.workflow_sha — never from the
+      # PR head — so branch-controlled code cannot run with JIRA secrets in env.
+      # continue-on-error: a failed engine checkout skips ticket text instead of
+      # failing the whole review.
       - name: 'Checkout JIRA context scripts'
         if: "${{ steps.pr.outputs.fork == 'false' && inputs.jira_context }}"
         continue-on-error: true
@@ -200,9 +199,7 @@ jobs:
             exit 0
           fi
 
-          if [[ -x .github/scripts/jira-ticket-context.sh ]]; then
-            SCRIPTS_DIR=.github/scripts
-          elif [[ -x .claude-review-engine/.github/scripts/jira-ticket-context.sh ]]; then
+          if [[ -x .claude-review-engine/.github/scripts/jira-ticket-context.sh ]]; then
             SCRIPTS_DIR=.claude-review-engine/.github/scripts
           else
             echo "::warning::jira-ticket-context scripts were not found; continuing without ticket text."
