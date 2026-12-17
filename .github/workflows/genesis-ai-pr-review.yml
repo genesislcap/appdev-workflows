@@ -1,8 +1,22 @@
 name: '🔀 Genesis AI PR Review'
 
-# Thin local caller (empty review_instructions). Pass declared secrets only; pin remote uses: to a SHA/tag.
-# Bot filter on this trigger if: — skip-all-bots, or TAM denylist (see genesis-ai-review.yaml).
-# Manual: gh workflow run genesis-ai-pr-review.yml --ref <branch> -f pr_number=<n>
+# Reviews a pull request when it is opened or marked ready for review, and again
+# when a member comments `@genesis-ai /review` on it (any text after the command is
+# passed on as the request). Drafts, forks and bot PRs are skipped.
+#
+# This thin trigger is the copy-paste pattern for consumer wrappers: it calls the
+# local reusable with empty/default `review_instructions` (no product blurb).
+# Pass `jira_context: true` for ticket prefetch. Pass only declared secrets (not inherit); pin remote uses: to a SHA/tag.
+# Bot filtering stays on this trigger `if:` — not in the reusable:
+#   - Skip all bots (this file / Foundation UI):
+#       github.event.pull_request.user.type != 'Bot'
+#   - Allowlist specific automation logins (TAM-style), instead of the line above:
+#       (github.event.pull_request.user.type != 'Bot' ||
+#        contains(fromJSON('["tampatchprautomerger[bot]","dependabot[bot]"]'),
+#                 github.event.pull_request.user.login))
+#
+# To review any PR by hand, or test changes to the review from a branch:
+#   gh workflow run genesis-ai-pr-review.yml --ref <branch> -f pr_number=<n>
 
 on:
   workflow_dispatch:
@@ -23,7 +37,6 @@ on:
   issue_comment:
     types:
       - 'created'
-
 permissions: {}
 
 jobs:
