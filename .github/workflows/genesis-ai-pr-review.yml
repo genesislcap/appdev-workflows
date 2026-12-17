@@ -4,11 +4,10 @@ name: '🔀 Genesis AI PR Review'
 # when a member comments `@genesis-ai /review` on it (any text after the command is
 # passed on as the request). Drafts, forks and bot PRs are skipped.
 #
-# This thin trigger is the copy-paste pattern for consumer wrappers: it calls the
-# local reusable with empty/default `review_instructions` (no product blurb).
-# Pass `jira_context: true` on the reusable call when the consumer wants ticket
-# prefetch (see genesis-ai-review.yaml). Bot filtering stays on this trigger `if:` —
-# not in the reusable:
+# Copy-paste pattern for consumer wrappers: local reusable, empty
+# `review_instructions`. Pass only the declared secrets (not inherit); pin remote
+# `uses:` to a SHA/tag. `jira_context: true` for ticket prefetch. Bot `if:` stays
+# on the caller — not in the reusable:
 #   - Skip all bots (this file / Foundation UI):
 #       github.event.pull_request.user.type != 'Bot'
 #   - Allowlist specific automation logins (TAM-style), instead of the line above:
@@ -39,10 +38,7 @@ on:
     types:
       - 'created'
 
-permissions:
-  contents: 'read'
-  issues: 'write'
-  pull-requests: 'write'
+permissions: {}
 
 jobs:
   prepare:
@@ -60,6 +56,8 @@ jobs:
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
       )
     runs-on: 'ubuntu-latest'
+    permissions:
+      contents: 'read'
     outputs:
       pr_number: '${{ steps.context.outputs.pr_number }}'
       additional_context: '${{ steps.context.outputs.additional_context }}'
@@ -102,4 +100,9 @@ jobs:
       pr_number: '${{ needs.prepare.outputs.pr_number }}'
       additional_context: '${{ needs.prepare.outputs.additional_context }}'
       jira_context: true
-    secrets: 'inherit'
+    secrets:
+      ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}'
+      GH_APP_PRIVATE_KEY: '${{ secrets.GH_APP_PRIVATE_KEY }}'
+      GENESIS_AI_JIRA_URL: '${{ secrets.GENESIS_AI_JIRA_URL }}'
+      GENESIS_AI_JIRA_TOKEN: '${{ secrets.GENESIS_AI_JIRA_TOKEN }}'
+      GENESIS_AI_JIRA_USER: '${{ secrets.GENESIS_AI_JIRA_USER }}'

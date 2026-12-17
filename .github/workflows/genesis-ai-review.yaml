@@ -5,16 +5,22 @@ name: '🔎 Genesis AI Review'
 #
 # Reusable from other genesislcap repositories.
 #
-# Without JIRA (Foundation UI-style):
+# Without JIRA (Foundation UI-style). Pin `uses:` to a SHA or tag (not a branch):
 #
 #   jobs:
 #     review:
-#       uses: 'genesislcap/appdev-workflows/.github/workflows/genesis-ai-review.yaml@develop'
+#       uses: 'genesislcap/appdev-workflows/.github/workflows/genesis-ai-review.yaml@<sha>'
+#       permissions:
+#         contents: 'read'
+#         issues: 'write'
+#         pull-requests: 'write'
 #       with:
 #         pr_number: '${{ github.event.pull_request.number }}'
 #         review_instructions: 'What matters most in this repository.'
 #         additional_context: '${{ needs.prepare.outputs.additional_context }}'
-#       secrets: 'inherit'
+#       secrets:
+#         ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}'
+#         GH_APP_PRIVATE_KEY: '${{ secrets.GH_APP_PRIVATE_KEY }}'
 #
 # With JIRA ticket prefetch (TAM-style). Parses `[ABC-123]` from the PR title and,
 # when GENESIS_AI_JIRA_URL / GENESIS_AI_JIRA_TOKEN / GENESIS_AI_JIRA_USER are
@@ -24,20 +30,31 @@ name: '🔎 Genesis AI Review'
 #
 #   jobs:
 #     review:
-#       uses: 'genesislcap/appdev-workflows/.github/workflows/genesis-ai-review.yaml@develop'
+#       uses: 'genesislcap/appdev-workflows/.github/workflows/genesis-ai-review.yaml@<sha>'
+#       permissions:
+#         contents: 'read'
+#         issues: 'write'
+#         pull-requests: 'write'
 #       with:
 #         pr_number: '${{ needs.prepare.outputs.pr_number }}'
 #         review_instructions: 'See AGENTS.md and .claude/docs/review-criteria.md…'
 #         additional_context: '${{ needs.prepare.outputs.additional_context }}'
 #         jira_context: true
-#       secrets: 'inherit'
+#       secrets:
+#         ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}'
+#         GH_APP_PRIVATE_KEY: '${{ secrets.GH_APP_PRIVATE_KEY }}'
+#         GENESIS_AI_JIRA_URL: '${{ secrets.GENESIS_AI_JIRA_URL }}'
+#         GENESIS_AI_JIRA_TOKEN: '${{ secrets.GENESIS_AI_JIRA_TOKEN }}'
+#         GENESIS_AI_JIRA_USER: '${{ secrets.GENESIS_AI_JIRA_USER }}'
 #
 # Secrets: ANTHROPIC_API_KEY (required). Optional GH_APP_PRIVATE_KEY + vars.GH_APP_ID
 # for a GitHub App identity. Optional GENESIS_AI_JIRA_URL / GENESIS_AI_JIRA_TOKEN /
-# GENESIS_AI_JIRA_USER when jira_context is true. Callers typically pass
-# `secrets: inherit`.
+# GENESIS_AI_JIRA_USER when jira_context is true. Pass only those secrets (not
+# `secrets: inherit`) so the caller does not expose unrelated repo secrets.
 #
-# Permissions on the caller: `contents: read`, `issues: write`, `pull-requests: write`.
+# Caller permissions: top-level `{}` (or `contents: read`); grant
+# `contents`/`issues`/`pull-requests` on the job that calls this reusable.
+# No `id-token` — auth is the Anthropic API key, not OIDC.
 #
 # Bot / automation PRs are filtered in the *caller* trigger `if:`, not here.
 # Two common patterns:
