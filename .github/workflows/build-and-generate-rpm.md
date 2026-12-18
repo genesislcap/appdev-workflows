@@ -61,7 +61,7 @@ Everything else from the build and RPM flows is preserved.
 | `server-install-gradle-arguments` | No | `string` | Empty | Extra Gradle args for install tasks used when staging the server package. |
 | `use-artifactory-cache` | No | `boolean` | `false` | Enables remote cache usage for Gradle if supported. |
 | `push-to-artifactory-cache` | No | `boolean` | `false` | Enables pushing build outputs to the Artifactory cache if supported. |
-| `spec-file-branch` | No | `string` | `qaautomation` | Branch used to fetch the RPM spec file from `appdev-workflows`. |
+| `spec-file-branch` | No | `string` | `qaautomation` | Branch used to fetch the RPM spec file from `appdev-workflows`: `qaautomation` or `develop`. |
 | `nginx-conf` | No | `string` | None | Optional nginx config copied into the staged web package. |
 | `site-distribution` | No | `string` | None | Optional site-specific archive downloaded before RPM packaging. |
 | `testautomation_build` | No | `boolean` | `false` | Enables the `testautomation_action` setup path. |
