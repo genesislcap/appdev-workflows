@@ -19,23 +19,16 @@ jobs:
   update-jira-tickets:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-        with:
-          path: ./tools
-          repository: genesislcap/appdev-workflows
-          ref: develop
-
       - name: Extract release notes
         id: extract-release-notes
-        uses: ./tools/extract-release-notes
+        uses: genesislcap/appdev-workflows/extract-release-notes@develop
         with:
           repository: ${{ inputs.repository }}
           release-version: ${{ inputs.release-version }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Tag Jiras
-        uses: ./tools/update-jira-tickets
+        uses: genesislcap/appdev-workflows/update-jira-tickets@develop
         with:
           repository: ${{ inputs.repository }}
           version: ${{ inputs.release-version }}

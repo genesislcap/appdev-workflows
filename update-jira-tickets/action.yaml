@@ -32,7 +32,7 @@ runs:
     - name: Install Python dependencies
       uses: py-actions/py-dependency-install@v4
       with:
-        path: "tools/scripts/requirements.txt"
+        path: ${{ github.action_path }}/../scripts/requirements.txt
     
     - name: Extract Jira tickets from changes
       run : |
@@ -46,5 +46,5 @@ runs:
     
     - name: Update Jira tickets with fix version
       run : |
-        python tools/scripts/update_jira_fix_version.py -f ./jira_tickets.txt -u devops@genesis.global -v ${{ inputs.version }} -k ${{ inputs.jira-token }}
+        python "$GITHUB_ACTION_PATH/../scripts/update_jira_fix_version.py" -f ./jira_tickets.txt -u devops@genesis.global -v ${{ inputs.version }} -k ${{ inputs.jira-token }}
       shell: bash

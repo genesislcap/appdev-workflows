@@ -506,13 +506,6 @@ jobs:
           build-root-directory: "${{ inputs.working-directory }}/server"
           cache-disabled: true
 
-      - name: Update Jira tickets with fix version
-        if: inputs.update-jira
-        uses: actions/checkout@v4
-        with:
-          repository: genesislcap/appdev-workflows
-          path: ./appdev-workflows
-
       - name: Notify failure on Slack
         uses: youscan/gitactions-slack-notification@3.0.0
         if: failure() && env.SLACK_INCOMING_WEBHOOK

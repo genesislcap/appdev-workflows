@@ -55,12 +55,9 @@ jobs:
         with:
           fetch-depth: '0'
 
-      - uses: actions/checkout@v3
+      - uses: genesislcap/appdev-workflows/rpm@develop
         with:
-          repository: genesislcap/appdev-workflows
           path: ./rpm
-          sparse-checkout: |
-            rpm/legacy
 
       - name: Env Variable Setup for nightly builds off default-branch
         if: ${{ inputs.branch == 'develop' ||  inputs.branch == 'main' ||  inputs.branch == 'master' || inputs.branch == '0.0.0' }}

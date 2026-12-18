@@ -188,12 +188,22 @@ jobs:
           repo_type: "server"
           GHA_TOKEN: ${{ secrets.GHA_TOKEN }}
 
-      - name: Checkout appdev-workflows repo
-        uses: actions/checkout@v4
+      - name: Reject unsupported spec file branch
+        if: inputs.spec-file-branch != '' && inputs.spec-file-branch != 'develop' && inputs.spec-file-branch != 'qaautomation'
+        run: |
+          echo "::error::spec-file-branch must be develop or qaautomation"
+          exit 1
+
+      - name: Grab spec file
+        if: inputs.spec-file-branch == '' || inputs.spec-file-branch == 'qaautomation'
+        uses: genesislcap/appdev-workflows/rpm@qaautomation
         with:
-          repository: genesislcap/appdev-workflows
-          ref: ${{ inputs.spec-file-branch || 'qaautomation' }}
-          fetch-depth: 2
+          path: workflow-repo
+
+      - name: Grab spec file from develop
+        if: inputs.spec-file-branch == 'develop'
+        uses: genesislcap/appdev-workflows/rpm@develop
+        with:
           path: workflow-repo
 
       - name: Set up JDK

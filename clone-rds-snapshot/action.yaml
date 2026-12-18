@@ -176,18 +176,11 @@ runs:
         aws rds wait db-cluster-snapshot-available --region "$REGION" --db-cluster-snapshot-identifier "$SNAP_ID"
         echo "snapshot-id=$SNAP_ID" >> $GITHUB_OUTPUT
 
-    - name: Checkout script
-      uses: actions/checkout@v5
-      with:
-        repository: genesislcap/appdev-workflows
-        ref: develop
-        path: "appdev-workflows"
-
     - name: Clone RDS cluster
       id: clone
       shell: bash
       run: |
-        cd ./appdev-workflows/clone-rds-snapshot
+        cd "$GITHUB_ACTION_PATH"
         python3 -m venv venv
         source venv/bin/activate
         pip3 install boto3
