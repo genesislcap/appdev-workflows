@@ -37,7 +37,7 @@ on:
       spec-file-branch:
         required: false
         type: string
-        description: Branch to get the spec file from
+        description: Branch to get the spec file from, develop (default) or qaautomation
       nginx-conf:
         required: false
         type: string
@@ -72,12 +72,19 @@ jobs:
     outputs:
       rpm_name: ${{ steps.upload-rpm.outputs.uploaded_rpm_name }}
     steps:
+      - name: Reject unsupported spec file branch
+        if: inputs.spec-file-branch != '' && inputs.spec-file-branch != 'develop' && inputs.spec-file-branch != 'qaautomation'
+        run: |
+          echo "::error::spec-file-branch must be develop or qaautomation"
+          exit 1
+
       - name: Grab spec file
-        uses: actions/checkout@v3
-        with:
-          repository: genesislcap/appdev-workflows
-          fetch-depth: 2
-          ref: ${{ inputs.spec-file-branch }}
+        if: inputs.spec-file-branch == '' || inputs.spec-file-branch == 'develop'
+        uses: genesislcap/appdev-workflows/rpm@develop
+
+      - name: Grab spec file from qaautomation
+        if: inputs.spec-file-branch == 'qaautomation'
+        uses: genesislcap/appdev-workflows/rpm@qaautomation
 
       - name: Checkout repo
         uses: actions/checkout@v3

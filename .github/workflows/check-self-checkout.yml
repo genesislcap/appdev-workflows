@@ -1,0 +1,22 @@
+name: 'Check for self checkout'
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      # A caller's GITHUB_TOKEN cannot read this repository once it is private, so cloning it from a workflow or action fails with "Not Found"
+      - name: Fail on checkout of this repository
+        run: |
+          if grep -rnE --include='*.yml' --include='*.yaml' "repository:[[:space:]]*['\"]?genesislcap/appdev-workflows" .; then
+            echo "::error::Reference files through an action in this repository (for example rpm or scripts) instead of cloning it"
+            exit 1
+          fi

@@ -43,12 +43,9 @@ jobs:
         with:
           fetch-depth: 0
           
-      - name: Checkout appdev repository
-        uses: actions/checkout@v4
+      - name: Fetch appdev scripts
+        uses: genesislcap/appdev-workflows/scripts@develop
         with:
-          repository: 'genesislcap/appdev-workflows'
-          token: ${{ secrets.GITHUB_TOKEN }}
-          ref: 'develop'
           path: appdev
 
       - name: Set up Python
