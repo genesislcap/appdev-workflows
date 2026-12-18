@@ -1,0 +1,22 @@
+name: "Shared scripts"
+description: "Copies the shared scripts into the workspace, laid out as a checkout of this repository would be"
+
+inputs:
+  path:
+    description: "Directory that receives the scripts folder"
+    required: false
+    default: "."
+
+runs:
+  using: "composite"
+  steps:
+    - name: Copy scripts
+      shell: bash
+      env:
+        TARGET_PATH: ${{ inputs.path }}
+      run: |
+        set -euo pipefail
+        target="$TARGET_PATH/scripts"
+        rm -rf "$target"
+        mkdir -p "$TARGET_PATH"
+        cp -R "$GITHUB_ACTION_PATH" "$target"

@@ -1,0 +1,23 @@
+name: "RPM assets"
+description: "Copies the RPM spec file and legacy packaging files into the workspace, laid out as a checkout of this repository would be"
+
+inputs:
+  path:
+    description: "Directory that receives the rpm folder"
+    required: false
+    default: "."
+
+runs:
+  using: "composite"
+  steps:
+    - name: Copy RPM assets
+      shell: bash
+      env:
+        TARGET_PATH: ${{ inputs.path }}
+      run: |
+        set -euo pipefail
+        target="$TARGET_PATH/rpm"
+        rm -rf "$target"
+        mkdir -p "$target"
+        cp "$GITHUB_ACTION_PATH/product.spec" "$target/"
+        cp -R "$GITHUB_ACTION_PATH/legacy" "$target/"
